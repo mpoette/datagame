@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon tableau de bord — MedDataGames{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold mb-4">
+    <i class="bi bi-bar-chart-fill text-primary me-2"></i>Mon tableau de bord
+  </h1>
+
+  <!-- Statistiques globales -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-primary text-white text-center py-3 shadow-sm">
+        <div class="fs-2 fw-bold">{{ total_points }}</div>
+        <div class="small">Points totaux</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-success text-white text-center py-3 shadow-sm">
+        <div class="fs-2 fw-bold">{{ passed_count }}</div>
+        <div class="small">Exercices réussis</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-warning text-dark text-center py-3 shadow-sm">
+        <div class="fs-2 fw-bold">{{ attempted_count }}</div>
+        <div class="small">En cours</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-light text-center py-3 shadow-sm">
+        <div class="fs-2 fw-bold">{{ total_exercises }}</div>
+        <div class="small">Exercices disponibles</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progression par thème -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white">
+      <h5 class="fw-bold mb-0">Progression par thème</h5>
+    </div>
+    <div class="card-body">
+      {% for key, data in topics.items %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="fw-semibold">{{ data.label }}</span>
+          <span class="text-muted small">{{ data.passed }}/{{ data.total }}</span>
+        </div>
+        <div class="progress" style="height: 10px">
+          <div class="progress-bar {% if data.pct == 100 %}bg-success{% elif data.pct > 0 %}bg-primary{% else %}bg-light{% endif %}"
+               style="width: {{ data.pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Dernières soumissions -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white">
+      <h5 class="fw-bold mb-0">Dernières soumissions</h5>
+    </div>
+    {% if recent_submissions %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Exercice</th>
+            <th>Résultat</th>
+            <th>Score</th>
+            <th>Temps</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sub in recent_submissions %}
+          <tr>
+            <td>
+              <a href="{% url 'exercise_detail' sub.exercise.slug %}" class="text-decoration-none">
+                {{ sub.exercise.title }}
+              </a>
+            </td>
+            <td>
+              {% if sub.passed %}
+              <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Réussi</span>
+              {% else %}
+              <span class="badge bg-danger"><i class="bi bi-x-lg me-1"></i>Échec</span>
+              {% endif %}
+            </td>
+            <td>{{ sub.score }}</td>
+            <td class="small text-muted">{{ sub.execution_time|floatformat:2 }}s</td>
+            <td class="small text-muted">{{ sub.created_at|date:"d/m H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center text-muted py-4">
+      <i class="bi bi-inbox display-5 opacity-25"></i>
+      <p class="mt-2">Aucune soumission pour l'instant.</p>
+      <a href="/" class="btn btn-primary btn-sm">Commencer un exercice</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

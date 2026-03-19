@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Politique de confidentialité — MedDataGames{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1 class="h2 fw-bold mb-2">Politique de confidentialité</h1>
+      <p class="text-muted small mb-4">Dernière mise à jour : mars 2026</p>
+
+      <div class="card border-0 shadow-sm p-4">
+        <h2 class="h5 fw-bold">1. Responsable du traitement</h2>
+        <p>MedDataGames — <a href="mailto:contact@meddata.fr">contact@meddata.fr</a></p>
+
+        <h2 class="h5 fw-bold mt-4">2. Données collectées</h2>
+        <ul>
+          <li><strong>Pseudonyme</strong> : choisi librement, affiché dans le classement.</li>
+          <li><strong>Adresse e-mail</strong> : utilisée uniquement pour la récupération de mot de passe. Jamais affichée publiquement.</li>
+          <li><strong>Données de progression</strong> : exercices réussis, scores, soumissions de code.</li>
+          <li><strong>Date de consentement RGPD</strong> : horodatage de votre accord lors de l'inscription.</li>
+        </ul>
+        <p>Nous ne collectons <strong>aucune donnée personnelle sensible</strong> (nom réel, adresse, téléphone, données de santé).</p>
+
+        <h2 class="h5 fw-bold mt-4">3. Finalités et base légale</h2>
+        <table class="table table-sm table-bordered small">
+          <thead class="table-light">
+            <tr><th>Données</th><th>Finalité</th><th>Base légale</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pseudonyme, e-mail</td><td>Authentification</td><td>Consentement (art. 6.1.a RGPD)</td></tr>
+            <tr><td>Progression, soumissions</td><td>Fonctionnement pédagogique</td><td>Consentement (art. 6.1.a RGPD)</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="h5 fw-bold mt-4">4. Hébergement et transferts</h2>
+        <p>
+          Les données sont hébergées sur des serveurs <strong>situés en France</strong> (O2switch, Clermont-Ferrand).
+          Aucun transfert de données hors de l'Union européenne n'est effectué.
+          Aucun service tiers (Google, Facebook, Amazon, etc.) ne reçoit vos données.
+        </p>
+
+        <h2 class="h5 fw-bold mt-4">5. Cookies</h2>
+        <p>
+          Ce site utilise <strong>uniquement un cookie de session</strong> fonctionnel, nécessaire pour vous maintenir connecté.
+          Il est supprimé à la fermeture de votre navigateur (sauf si vous cochez « se souvenir de moi »).
+          Aucun cookie de traçage, de publicité ou d'analyse n'est utilisé.
+          <strong>Aucun consentement aux cookies n'est requis</strong> (cookie strictement fonctionnel).
+        </p>
+
+        <h2 class="h5 fw-bold mt-4">6. Durée de conservation</h2>
+        <ul>
+          <li>Compte utilisateur : jusqu'à suppression par l'utilisateur ou 3 ans d'inactivité.</li>
+          <li>Soumissions de code : 1 an maximum, puis supprimées automatiquement.</li>
+        </ul>
+
+        <h2 class="h5 fw-bold mt-4">7. Vos droits</h2>
+        <p>Conformément au RGPD, vous disposez des droits suivants :</p>
+        <ul>
+          <li><strong>Accès</strong> : consultez toutes vos données sur votre profil.</li>
+          <li><strong>Rectification</strong> : modifiez vos informations via votre profil.</li>
+          <li><strong>Effacement</strong> : supprimez votre compte et toutes vos données via votre profil (section « Supprimer mon compte »).</li>
+          <li><strong>Portabilité</strong> : contactez-nous pour obtenir une copie de vos données.</li>
+          <li><strong>Réclamation</strong> : vous pouvez saisir la <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>.</li>
+        </ul>
+        <p>Pour exercer vos droits : <a href="mailto:contact@meddata.fr">contact@meddata.fr</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

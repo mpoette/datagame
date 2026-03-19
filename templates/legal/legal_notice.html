@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Mentions légales — MedDataGames{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1 class="h2 fw-bold mb-4">Mentions légales</h1>
+
+      <div class="card border-0 shadow-sm p-4">
+        <h2 class="h5 fw-bold">Éditeur du site</h2>
+        <p>
+          MedDataGames<br>
+          E-mail : <a href="mailto:contact@meddata.fr">contact@meddata.fr</a>
+        </p>
+
+        <h2 class="h5 fw-bold mt-4">Hébergement</h2>
+        <p>
+          O2switch<br>
+          222-224 Boulevard Gustave Flaubert<br>
+          63000 Clermont-Ferrand, France<br>
+          <a href="https://www.o2switch.fr" target="_blank" rel="noopener">www.o2switch.fr</a>
+        </p>
+
+        <h2 class="h5 fw-bold mt-4">Propriété intellectuelle</h2>
+        <p>
+          Les exercices et contenus pédagogiques sont publiés sous licence
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">
+            CC BY-NC-SA 4.0</a> (Attribution, Non Commercial, Share Alike).
+        </p>
+        <p>
+          Le code source de la plateforme est un logiciel libre publié sous licence MIT.
+        </p>
+
+        <h2 class="h5 fw-bold mt-4">Technologies utilisées</h2>
+        <ul>
+          <li>Django (BSD) — framework web Python</li>
+          <li>Bootstrap 5 (MIT) — framework CSS</li>
+          <li>CodeMirror 5 (MIT) — éditeur de code</li>
+          <li>pandas, NumPy, scikit-learn, Matplotlib, seaborn — bibliothèques open-source Python</li>
+        </ul>
+        <p>Aucune technologie propriétaire ou service de traçage américain n'est utilisé.</p>
+
+        <h2 class="h5 fw-bold mt-4">Responsabilité</h2>
+        <p>
+          Ce site est à vocation exclusivement pédagogique. Les données médicales utilisées dans les
+          exercices sont des données synthétiques ou anonymisées. Elles ne constituent pas des
+          conseils médicaux.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

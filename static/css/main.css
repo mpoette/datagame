@@ -1,0 +1,70 @@
+/* ─── Polices — System fonts stack (0 Google Fonts) ─── */
+:root {
+  --bs-body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/* ─── Carte exercice ─── */
+.exercise-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.exercise-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ─── Description Markdown ─── */
+.exercise-description h1,
+.exercise-description h2,
+.exercise-description h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1rem;
+}
+.exercise-description code {
+  background: #f0f0f0;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  font-size: 0.875em;
+}
+.exercise-description pre code {
+  background: transparent;
+  padding: 0;
+}
+.exercise-description pre {
+  background: #1e1e2e;
+  color: #cdd6f4;
+  padding: 1rem;
+  border-radius: 6px;
+  font-size: 0.875em;
+  overflow-x: auto;
+}
+
+/* ─── Éditeur CodeMirror ─── */
+.CodeMirror {
+  font-family: "Consolas", "Fira Code", "JetBrains Mono", "Courier New", monospace;
+  font-size: 0.9rem;
+  border-radius: 0 0 6px 6px;
+}
+.CodeMirror-scroll {
+  min-height: 280px;
+}
+
+/* ─── Résultats ─── */
+#test-results-list .list-group-item {
+  border-left: none;
+  border-right: none;
+}
+#test-results-list .list-group-item:first-child {
+  border-top: none;
+}
+
+/* ─── Bouton Exécuter ─── */
+#run-btn kbd {
+  font-size: 0.65rem;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 3px;
+  padding: 0.1em 0.3em;
+}

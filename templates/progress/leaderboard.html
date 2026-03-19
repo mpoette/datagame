@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Classement — MedDataGames{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 fw-bold mb-4">
+    <i class="bi bi-trophy-fill text-warning me-2"></i>Classement
+  </h1>
+
+  <div class="card border-0 shadow-sm">
+    {% if leaderboard %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th width="60">Rang</th>
+            <th>Pseudonyme</th>
+            <th>Exercices réussis</th>
+            <th>Score total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in leaderboard %}
+          <tr {% if entry.user__username == request.user.username %}class="table-primary fw-bold"{% endif %}>
+            <td>
+              {% if forloop.counter == 1 %}<span class="fs-5">🥇</span>
+              {% elif forloop.counter == 2 %}<span class="fs-5">🥈</span>
+              {% elif forloop.counter == 3 %}<span class="fs-5">🥉</span>
+              {% else %}{{ forloop.counter }}
+              {% endif %}
+            </td>
+            <td>
+              <i class="bi bi-person-circle text-muted me-1"></i>
+              {{ entry.user__username }}
+              {% if entry.user__username == request.user.username %}
+              <span class="badge bg-primary ms-1">Vous</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-success">{{ entry.exercises_passed }}</span>
+            </td>
+            <td>
+              <strong class="text-primary">{{ entry.total_score }}</strong> pts
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center text-muted py-5">
+      <i class="bi bi-trophy display-4 opacity-25"></i>
+      <p class="mt-2">Le classement est vide pour l'instant — soyez le premier !</p>
+      <a href="/" class="btn btn-primary btn-sm">Commencer un exercice</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

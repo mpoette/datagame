@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load markdownify %}
+
+{% block title %}{{ exercise.title }} — MedDataGames{% endblock %}
+
+{% block extra_head %}
+  <!-- CodeMirror 5 — auto-hébergé, MIT -->
+  <link rel="stylesheet" href="/static/vendor/codemirror/codemirror.min.css">
+  <link rel="stylesheet" href="/static/vendor/codemirror/theme/dracula.min.css">
+  <link rel="stylesheet" href="/static/css/editor.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <div class="row g-3" style="min-height: calc(100vh - 200px)">
+
+    <!-- Panneau gauche : description -->
+    <div class="col-lg-5">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+          <!-- Fil d'Ariane -->
+          <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb mb-0 small">
+              <li class="breadcrumb-item"><a href="/">Exercices</a></li>
+              <li class="breadcrumb-item active">{{ exercise.title }}</li>
+            </ol>
+          </nav>
+          <div class="d-flex align-items-start justify-content-between">
+            <div>
+              <h1 class="h4 fw-bold mb-1">{{ exercise.title }}</h1>
+              <div>
+                <span class="badge bg-info text-dark me-1">{{ exercise.get_topic_display }}</span>
+                <span class="badge {% if exercise.difficulty == 'beginner' %}bg-success{% elif exercise.difficulty == 'intermediate' %}bg-warning text-dark{% else %}bg-danger{% endif %} me-1">
+                  {{ exercise.get_difficulty_display }}
+                </span>
+                <span class="badge bg-light text-dark">
+                  <i class="bi bi-star-fill text-warning me-1"></i>{{ exercise.points }} pts
+                </span>
+              </div>
+            </div>
+            {% if user.is_authenticated and progress %}
+            <span class="badge {% if progress.status == 'passed' %}bg-success{% elif progress.status == 'attempted' %}bg-warning text-dark{% else %}bg-secondary{% endif %} ms-2">
+              {% if progress.status == 'passed' %}<i class="bi bi-check-circle-fill me-1"></i>Réussi
+              {% elif progress.status == 'attempted' %}<i class="bi bi-arrow-repeat me-1"></i>En cours
+              {% else %}Non commencé{% endif %}
+            </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body overflow-auto" style="max-height: 60vh">
+          <!-- Description Markdown -->
+          <div class="exercise-description mb-4">
+            {{ exercise.description|markdownify }}
+          </div>
+
+          <!-- Tests visibles -->
+          {% if visible_tests %}
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">
+            <i class="bi bi-check2-circle me-1"></i>Tests à valider
+          </h6>
+          <ul class="list-group list-group-flush mb-3" id="visible-test-list">
+            {% for tc in visible_tests %}
+            <li class="list-group-item px-0 py-1 small d-flex align-items-center" id="test-{{ tc.name }}">
+              <span class="test-indicator me-2 text-muted"><i class="bi bi-circle"></i></span>
+              <code>{{ tc.name }}</code>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- Indices -->
+        {% if hints %}
+        <div class="card-footer bg-white border-top">
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">
+            <i class="bi bi-lightbulb me-1"></i>Indices
+          </h6>
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            {% for hint in hints %}
+            <button class="btn btn-outline-warning btn-sm hint-btn"
+                    data-slug="{{ exercise.slug }}"
+                    data-order="{{ hint.order }}"
+                    {% if not user.is_authenticated %}disabled title="Connectez-vous pour accéder aux indices"{% endif %}>
+              Indice {{ hint.order }}
+              <span class="badge bg-warning text-dark ms-1">-{{ hint.cost_points }} pts</span>
+            </button>
+            {% endfor %}
+          </div>
+          <div id="hint-display" class="alert alert-warning d-none small"></div>
+
+          <!-- Révéler la solution -->
+          {% if user.is_authenticated %}
+          <button class="btn btn-outline-danger btn-sm w-100 mt-2" id="reveal-solution-btn"
+                  data-slug="{{ exercise.slug }}"
+                  {% if progress and progress.solution_revealed %}disabled{% endif %}>
+            <i class="bi bi-eye me-1"></i>
+            {% if progress and progress.solution_revealed %}Solution déjà révélée{% else %}Révéler la solution{% endif %}
+          </button>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Panneau droit : éditeur + résultats -->
+    <div class="col-lg-7 d-flex flex-column gap-3">
+
+      <!-- Éditeur de code -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+          <span class="small fw-bold">
+            <i class="bi bi-code-slash me-1"></i>Éditeur Python
+          </span>
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">
+              <i class="bi bi-clock me-1"></i>Limite : {{ exercise.time_limit_sec }}s
+            </span>
+            <button class="btn btn-success btn-sm" id="run-btn"
+                    {% if not user.is_authenticated %}disabled title="Connectez-vous pour soumettre du code"{% endif %}>
+              <i class="bi bi-play-fill me-1"></i>Exécuter
+              <kbd class="ms-1 small opacity-75">Ctrl+↵</kbd>
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <textarea id="code-editor">{{ exercise.starter_code }}</textarea>
+        </div>
+      </div>
+
+      <!-- Panneau de résultats -->
+      <div class="card border-0 shadow-sm" id="results-panel">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-2">
+          <span class="fw-bold small"><i class="bi bi-terminal me-1"></i>Résultats</span>
+          <span id="score-display" class="text-muted small"></span>
+        </div>
+        <div class="card-body">
+
+          <!-- État initial -->
+          <div id="results-placeholder" class="text-center text-muted py-4">
+            <i class="bi bi-play-circle display-5 opacity-25"></i>
+            <p class="mt-2 small">Écrivez votre code et cliquez sur <strong>Exécuter</strong>.</p>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">
+              Se connecter pour soumettre
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- Résultats de l'exécution -->
+          <div id="results-content" class="d-none">
+            <!-- Tests -->
+            <ul class="list-group list-group-flush mb-3" id="test-results-list"></ul>
+
+            <!-- Stdout -->
+            <div id="stdout-section" class="d-none">
+              <h6 class="small text-muted text-uppercase fw-bold">Sortie (stdout)</h6>
+              <pre class="bg-dark text-light p-2 rounded small" style="max-height: 150px; overflow-y: auto" id="stdout-content"></pre>
+            </div>
+
+            <!-- Erreur runtime -->
+            <div id="error-section" class="d-none">
+              <h6 class="small text-danger text-uppercase fw-bold">Erreur</h6>
+              <pre class="bg-danger bg-opacity-10 text-danger p-2 rounded small" style="max-height: 200px; overflow-y: auto" id="error-content"></pre>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div id="results-loading" class="text-center py-4 d-none">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Exécution...</span>
+            </div>
+            <p class="mt-2 text-muted small">Exécution en cours...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solution (cachée jusqu'à révélation) -->
+      <div id="solution-panel" class="card border-warning border-0 shadow-sm d-none">
+        <div class="card-header bg-warning bg-opacity-10 border-bottom-warning py-2">
+          <span class="fw-bold small text-warning"><i class="bi bi-eye me-1"></i>Solution</span>
+        </div>
+        <div class="card-body p-0">
+          <textarea id="solution-editor" class="d-none"></textarea>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Données pour JS -->
+<script>
+  window.EXERCISE_SLUG = "{{ exercise.slug }}";
+  window.CSRF_TOKEN = "{{ csrf_token }}";
+  window.IS_AUTHENTICATED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+</script>
+{% endblock %}
+
+{% block extra_js %}
+  <!-- CodeMirror 5 — auto-hébergé, MIT -->
+  <script src="/static/vendor/codemirror/codemirror.min.js"></script>
+  <script src="/static/vendor/codemirror/mode/python/python.js"></script>
+  <script src="/static/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="/static/vendor/codemirror/addon/edit/closebrackets.js"></script>
+  <!-- Éditeur + AJAX -->
+  <script src="/static/js/editor.js"></script>
+{% endblock %}

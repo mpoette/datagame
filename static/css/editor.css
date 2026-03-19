@@ -1,0 +1,29 @@
+/* Styles spécifiques à la page d'exercice */
+
+/* Panneau description scrollable */
+.card-body.overflow-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #dee2e6 transparent;
+}
+
+/* CodeMirror occupe toute la largeur de sa carte */
+.CodeMirror {
+  width: 100% !important;
+  border-radius: 0 0 6px 6px;
+}
+
+/* La carte éditeur ne dépasse pas l'écran */
+#code-editor { display: none; } /* masqué, remplacé par CodeMirror */
+
+/* Zone résultats */
+#results-panel pre {
+  font-family: "Consolas", "Fira Code", monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Panneau solution (fond légèrement jaune) */
+#solution-panel .CodeMirror {
+  border-top: 2px solid var(--bs-warning);
+}

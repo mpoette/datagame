@@ -1,0 +1,31 @@
+# ── Passenger WSGI (O2switch / OVH mutualisé) ──────────────────────────────
+PassengerEnabled On
+PassengerAppRoot /home/VOTREUSER/www/medical_ds_games
+PassengerPython /home/VOTREUSER/virtualenv/medical_ds_games/bin/python3.11
+
+# ── En-têtes de sécurité HTTP (RGPD / bonnes pratiques) ───────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header always set X-XSS-Protection "1; mode=block"
+  # HSTS (décommentez uniquement si HTTPS est activé)
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# ── Forcer HTTPS ───────────────────────────────────────────────────────────
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ── Cache navigateur pour les assets statiques ────────────────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+</IfModule>

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Exercices — MedDataGames{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- En-tête -->
+  <div class="row align-items-center mb-4">
+    <div class="col-md-8">
+      <h1 class="h2 fw-bold mb-1">Exercices de data science médicale</h1>
+      <p class="text-muted">Résolvez des problèmes réels en Python : données patients, modèles prédictifs, visualisations.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+        <i class="bi bi-bar-chart me-1"></i>Mon tableau de bord
+      </a>
+      {% else %}
+      <a href="{% url 'register' %}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Créer un compte
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <select name="topic" class="form-select" onchange="this.form.submit()">
+        <option value="">Tous les thèmes</option>
+        {% for key, label in topic_choices %}
+        <option value="{{ key }}" {% if topic_filter == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <select name="difficulty" class="form-select" onchange="this.form.submit()">
+        <option value="">Tous les niveaux</option>
+        {% for key, label in difficulty_choices %}
+        <option value="{{ key }}" {% if difficulty_filter == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if topic_filter or difficulty_filter %}
+    <div class="col-md-2">
+      <a href="/" class="btn btn-outline-secondary w-100">Réinitialiser</a>
+    </div>
+    {% endif %}
+  </form>
+
+  <!-- Grille d'exercices -->
+  {% if exercises %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for exercise in exercises %}
+    <div class="col">
+      <div class="card h-100 shadow-sm exercise-card">
+        {% if user.is_authenticated %}
+          {% if exercise.id in passed_ids %}
+          <div class="card-header bg-success text-white py-1 small text-center">
+            <i class="bi bi-check-circle-fill me-1"></i>Réussi
+          </div>
+          {% elif exercise.id in attempted_ids %}
+          <div class="card-header bg-warning text-dark py-1 small text-center">
+            <i class="bi bi-arrow-repeat me-1"></i>En cours
+          </div>
+          {% endif %}
+        {% endif %}
+        <div class="card-body">
+          <!-- Badges thème et difficulté -->
+          <div class="mb-2">
+            <span class="badge bg-info text-dark me-1">
+              {% if exercise.topic == 'data_processing' %}<i class="bi bi-table me-1"></i>{% endif %}
+              {% if exercise.topic == 'machine_learning' %}<i class="bi bi-robot me-1"></i>{% endif %}
+              {% if exercise.topic == 'visualization' %}<i class="bi bi-graph-up me-1"></i>{% endif %}
+              {{ exercise.get_topic_display }}
+            </span>
+            <span class="badge {% if exercise.difficulty == 'beginner' %}bg-success{% elif exercise.difficulty == 'intermediate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ exercise.get_difficulty_display }}
+            </span>
+          </div>
+
+          <h5 class="card-title">{{ exercise.title }}</h5>
+          <p class="card-text text-muted small">
+            {{ exercise.description|truncatewords:20 }}
+          </p>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center bg-transparent">
+          <span class="text-muted small">
+            <i class="bi bi-star-fill text-warning me-1"></i>{{ exercise.points }} pts
+            &nbsp;·&nbsp;
+            <i class="bi bi-clock me-1"></i>{{ exercise.time_limit_sec }}s
+          </span>
+          <a href="{% url 'exercise_detail' exercise.slug %}" class="btn btn-primary btn-sm">
+            {% if user.is_authenticated and exercise.id in passed_ids %}Rejouer{% else %}Commencer{% endif %}
+            <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-search display-4 text-muted"></i>
+    <p class="mt-3 text-muted">Aucun exercice trouvé pour ces critères.</p>
+    <a href="/" class="btn btn-outline-primary">Voir tous les exercices</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
